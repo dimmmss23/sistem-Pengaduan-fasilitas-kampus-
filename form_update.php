@@ -181,20 +181,9 @@ if (!$laporan) {
                                     <option value="Selesai" <?= $laporan['status'] === 'Selesai' ? 'selected' : '' ?>>Selesai</option>
                                     <option value="Ditolak" <?= $laporan['status'] === 'Ditolak' ? 'selected' : '' ?>>Ditolak</option>
                                 </select>
-                                <div class="form-text">Pilih status baru untuk laporan ini (Sesuai ENUM Database)</div>
+                                <div class="form-text">Pilih status baru untuk laporan ini</div>
                             </div>
 
-                            <!-- ╔════════════════════════════════════════════════════════════════╗ -->
-                            <!-- ║  📦 STORED PROCEDURE + 🔔 TRIGGER                             ║ -->
-                            <!-- ╚════════════════════════════════════════════════════════════════╝ -->
-                            <!-- ✅ STORED PROCEDURE: sp_UpdateStatusLaporan                        -->
-                            <!--    - Dieksekusi saat form di-submit                               -->
-                            <!--    - UPDATE status laporan ke database                            -->
-                            <!--                                                                    -->
-                            <!-- ✅ TRIGGER: tr_LogPerubahanStatus                                  -->
-                            <!--    - Otomatis berjalan AFTER UPDATE                               -->
-                            <!--    - Menyimpan riwayat ke tabel riwayat_status                    -->
-                            <!-- ================================================================== -->
 
                             <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                                 <a href="dashboard_admin.php" class="btn btn-secondary">

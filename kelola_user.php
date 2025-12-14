@@ -241,11 +241,17 @@ $count_teknisi = count(array_filter($allUsers, fn($u) => $u['role'] === 'teknisi
                                         <td><?= htmlspecialchars($user['no_hp']) ?></td>
                                         <td>
                                             <?php if ($user['id_user'] != $_SESSION['id_user']): ?>
+                                                <a href="edit_user.php?id=<?= $user['id_user'] ?>" class="btn btn-sm btn-warning">
+                                                    <i class="bi bi-pencil"></i> Edit
+                                                </a>
                                                 <button class="btn btn-sm btn-danger" 
                                                         onclick="confirmDelete(<?= $user['id_user'] ?>, '<?= htmlspecialchars($user['username']) ?>')">
                                                     <i class="bi bi-trash"></i> Hapus
                                                 </button>
                                             <?php else: ?>
+                                                <a href="edit_user.php?id=<?= $user['id_user'] ?>" class="btn btn-sm btn-warning">
+                                                    <i class="bi bi-pencil"></i> Edit
+                                                </a>
                                                 <span class="badge bg-secondary">
                                                     <i class="bi bi-person-check"></i> Anda
                                                 </span>

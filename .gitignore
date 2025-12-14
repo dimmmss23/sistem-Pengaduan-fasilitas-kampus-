@@ -1,0 +1,29 @@
+# PHP
+*.log
+*.tmp
+
+# Database
+koneksi.php
+
+# Uploads (optional - comment if you want to track)
+uploads/*
+!uploads/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dependencies
+vendor/
+node_modules/
+
+# Environment
+.env
+.env.local

@@ -45,6 +45,85 @@ $stmt = $pdo->prepare($query);
 $stmt->execute();
 $semuaLaporan = $stmt->fetchAll();
 
+// ================================================================
+// 🔍 SUB QUERY 1: Kategori dengan Laporan Terbanyak
+// ================================================================
+// PENJELASAN: Query ini menggunakan SUB QUERY untuk menghitung
+// jumlah laporan per kategori dan menampilkan kategori dengan
+// laporan terbanyak.
+// 
+// SUB QUERY berada di dalam SELECT untuk menghitung COUNT
+// ================================================================
+
+// ⬇️⬇️⬇️ MULAI: SUB QUERY 1 ⬇️⬇️⬇️
+$queryKategoriTerbanyak = "
+    SELECT 
+        k.nama_kategori,
+        (SELECT COUNT(*) FROM laporan WHERE kategori_id = k.id_kategori) AS jumlah_laporan
+    FROM kategori k
+    WHERE (SELECT COUNT(*) FROM laporan WHERE kategori_id = k.id_kategori) > 0
+    ORDER BY jumlah_laporan DESC
+    LIMIT 5
+";
+// ⬆️⬆️⬆️ SELESAI: SUB QUERY 1 ⬆️⬆️⬆️
+
+$stmtKategori = $pdo->prepare($queryKategoriTerbanyak);
+$stmtKategori->execute();
+$kategoriTerbanyak = $stmtKategori->fetchAll();
+
+// ================================================================
+// 🔍 SUB QUERY 2: User dengan Laporan Terbanyak (Pelapor Aktif)
+// ================================================================
+// PENJELASAN: Query ini menggunakan SUB QUERY untuk menemukan
+// user yang paling aktif membuat laporan pengaduan.
+// 
+// SUB QUERY digunakan dalam WHERE EXISTS untuk filter
+// ================================================================
+
+// ⬇️⬇️⬇️ MULAI: SUB QUERY 2 ⬇️⬇️⬇️
+$queryUserAktif = "
+    SELECT 
+        u.nama_lengkap,
+        u.username,
+        (SELECT COUNT(*) FROM laporan WHERE user_id = u.id_user) AS total_laporan
+    FROM users u
+    WHERE u.role = 'mahasiswa'
+      AND EXISTS (SELECT 1 FROM laporan WHERE user_id = u.id_user)
+    ORDER BY total_laporan DESC
+    LIMIT 5
+";
+// ⬆️⬆️⬆️ SELESAI: SUB QUERY 2 ⬆️⬆️⬆️
+
+$stmtUserAktif = $pdo->prepare($queryUserAktif);
+$stmtUserAktif->execute();
+$userAktif = $stmtUserAktif->fetchAll();
+
+// ================================================================
+// 🔍 SUB QUERY 3: Lokasi dengan Masalah Terbanyak
+// ================================================================
+// PENJELASAN: Query ini menggunakan SUB QUERY untuk menghitung
+// lokasi mana yang paling banyak dilaporkan bermasalah.
+// 
+// SUB QUERY IN digunakan untuk filter lokasi yang ada laporannya
+// ================================================================
+
+// ⬇️⬇️⬇️ MULAI: SUB QUERY 3 ⬇️⬇️⬇️
+$queryLokasiMasalah = "
+    SELECT 
+        CONCAT(lok.nama_gedung, ' - ', lok.nama_ruangan) AS lokasi,
+        lok.lantai,
+        (SELECT COUNT(*) FROM laporan WHERE lokasi_id = lok.id_lokasi) AS jumlah_masalah
+    FROM lokasi lok
+    WHERE lok.id_lokasi IN (SELECT DISTINCT lokasi_id FROM laporan)
+    ORDER BY jumlah_masalah DESC
+    LIMIT 5
+";
+// ⬆️⬆️⬆️ SELESAI: SUB QUERY 3 ⬆️⬆️⬆️
+
+$stmtLokasi = $pdo->prepare($queryLokasiMasalah);
+$stmtLokasi->execute();
+$lokasiMasalah = $stmtLokasi->fetchAll();
+
 // ============================================================
 // PERBAIKAN: Counter untuk setiap status (Case Sensitive)
 // ============================================================
@@ -240,6 +319,97 @@ foreach ($semuaLaporan as $laporan) {
 
         <!-- Action Button - HAPUS TOMBOL TAMBAH USER -->
         <!-- Fitur tambah user sudah dipindah ke halaman Kelola User -->
+
+        <!-- ================================================================ -->
+        <!-- 🔍 TAMPILAN HASIL SUB QUERY                                      -->
+        <!-- ================================================================ -->
+        <div class="row mb-4">
+            <!-- Sub Query 1: Kategori Terbanyak -->
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0">
+                            <i class="bi bi-bar-chart"></i> 🔍 Kategori Terbanyak
+                        
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <?php if (count($kategoriTerbanyak) > 0): ?>
+                            <ul class="list-group list-group-flush">
+                                <?php foreach ($kategoriTerbanyak as $index => $kat): ?>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>
+                                            <strong><?= $index + 1 ?>.</strong> <?= htmlspecialchars($kat['nama_kategori']) ?>
+                                        </span>
+                                        <span class="badge bg-info rounded-pill"><?= $kat['jumlah_laporan'] ?> laporan</span>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else: ?>
+                            <p class="text-muted text-center mb-0">Belum ada data</p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Query 2: User Aktif -->
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0">
+                            <i class="bi bi-person-check"></i> 🔍 Pelapor Aktif
+                            
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <?php if (count($userAktif) > 0): ?>
+                            <ul class="list-group list-group-flush">
+                                <?php foreach ($userAktif as $index => $usr): ?>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>
+                                            <strong><?= $index + 1 ?>.</strong> <?= htmlspecialchars($usr['nama_lengkap']) ?>
+                                            <br><small class="text-muted">@<?= htmlspecialchars($usr['username']) ?></small>
+                                        </span>
+                                        <span class="badge bg-success rounded-pill"><?= $usr['total_laporan'] ?> laporan</span>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else: ?>
+                            <p class="text-muted text-center mb-0">Belum ada data</p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Query 3: Lokasi Bermasalah -->
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0">
+                            <i class="bi bi-geo-alt"></i> 🔍 Lokasi Bermasalah
+            
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <?php if (count($lokasiMasalah) > 0): ?>
+                            <ul class="list-group list-group-flush">
+                                <?php foreach ($lokasiMasalah as $index => $lok): ?>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>
+                                            <strong><?= $index + 1 ?>.</strong> <?= htmlspecialchars($lok['lokasi']) ?>
+                                            <br><small class="text-muted">Lantai <?= $lok['lantai'] ?></small>
+                                        </span>
+                                        <span class="badge bg-warning text-dark rounded-pill"><?= $lok['jumlah_masalah'] ?> masalah</span>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else: ?>
+                            <p class="text-muted text-center mb-0">Belum ada data</p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- Tabel Semua Laporan Masuk -->
         <div class="card border-0 shadow-sm">
